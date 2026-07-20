@@ -57,15 +57,15 @@ Do not add character-specific exceptions when this source path can express the m
 
 ## Archived regression QA
 
-The following artifacts were captured during the calculator review and are retained as reference evidence. They are not part of `main`, are not executed by CI, and may require adaptation before reuse with later calculator types:
+The following artifacts were captured during the calculator review and are retained as reference evidence. They are not part of `main`, are not executed by CI, and may require adaptation before reuse with later calculator types. Until wiki Git write access is available, the raw artifacts remain on the temporary `documentation` branch:
 
-- [regression snapshot corpus](https://raw.githubusercontent.com/wiki/coleestrin/pd2-tools/assets/damage-calculator-qa/damage-regression-snapshot.json)
-- [snapshot serializer](https://raw.githubusercontent.com/wiki/coleestrin/pd2-tools/assets/damage-calculator-qa/damage-regression-snapshot.ts)
-- [snapshot regression test](https://raw.githubusercontent.com/wiki/coleestrin/pd2-tools/assets/damage-calculator-qa/damage-regression-snapshot.test.ts)
-- [live snapshot generator](https://raw.githubusercontent.com/wiki/coleestrin/pd2-tools/assets/damage-calculator-qa/generate-damage-regression-snapshot.ts)
-- [offline snapshot refresh](https://raw.githubusercontent.com/wiki/coleestrin/pd2-tools/assets/damage-calculator-qa/refresh-damage-regression-snapshot.ts)
-- [outlier audit](https://raw.githubusercontent.com/wiki/coleestrin/pd2-tools/assets/damage-calculator-qa/audit-damage-outliers.ts)
-- [stress validator](https://raw.githubusercontent.com/wiki/coleestrin/pd2-tools/assets/damage-calculator-qa/stress-damage-calculator.ts)
+- [regression snapshot corpus](https://github.com/ChaseBianchi/pd2-tools/blob/documentation/api/src/fixtures/damage-regression-snapshot.json)
+- [snapshot serializer](https://github.com/ChaseBianchi/pd2-tools/blob/documentation/api/src/utils/damage-regression-snapshot.ts)
+- [snapshot regression test](https://github.com/ChaseBianchi/pd2-tools/blob/documentation/api/src/utils/damage-regression-snapshot.test.ts)
+- [live snapshot generator](https://github.com/ChaseBianchi/pd2-tools/blob/documentation/api/src/scripts/generate-damage-regression-snapshot.ts)
+- [offline snapshot refresh](https://github.com/ChaseBianchi/pd2-tools/blob/documentation/api/src/scripts/refresh-damage-regression-snapshot.ts)
+- [outlier audit](https://github.com/ChaseBianchi/pd2-tools/blob/documentation/api/src/scripts/audit-damage-outliers.ts)
+- [stress validator](https://github.com/ChaseBianchi/pd2-tools/blob/documentation/api/src/scripts/stress-damage-calculator.ts)
 
 The snapshot is an empirical cross-build corpus, not the definition of mechanic completeness. Game-table evidence and targeted repository tests remain authoritative.
 
