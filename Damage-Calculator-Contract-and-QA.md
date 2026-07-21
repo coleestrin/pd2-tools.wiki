@@ -57,15 +57,7 @@ Do not add character-specific exceptions when this source path can express the m
 
 ## Archived regression QA
 
-The following artifacts were captured during the calculator review and are retained as reference evidence. They are not part of `main`, are not executed by CI, and may require adaptation before reuse with later calculator types. Until wiki Git write access is available, the raw artifacts remain on the temporary `documentation` branch:
-
-- [regression snapshot corpus](https://github.com/ChaseBianchi/pd2-tools/blob/documentation/api/src/fixtures/damage-regression-snapshot.json)
-- [snapshot serializer](https://github.com/ChaseBianchi/pd2-tools/blob/documentation/api/src/utils/damage-regression-snapshot.ts)
-- [snapshot regression test](https://github.com/ChaseBianchi/pd2-tools/blob/documentation/api/src/utils/damage-regression-snapshot.test.ts)
-- [live snapshot generator](https://github.com/ChaseBianchi/pd2-tools/blob/documentation/api/src/scripts/generate-damage-regression-snapshot.ts)
-- [offline snapshot refresh](https://github.com/ChaseBianchi/pd2-tools/blob/documentation/api/src/scripts/refresh-damage-regression-snapshot.ts)
-- [outlier audit](https://github.com/ChaseBianchi/pd2-tools/blob/documentation/api/src/scripts/audit-damage-outliers.ts)
-- [stress validator](https://github.com/ChaseBianchi/pd2-tools/blob/documentation/api/src/scripts/stress-damage-calculator.ts)
+The [damage-calculator QA archive](https://github.com/user-attachments/files/30233318/damage-calculator-wiki-archive.zip) preserves the regression snapshot corpus, serializer, regression test, snapshot generation and refresh scripts, outlier audit, stress validator, and their package commands. These artifacts were captured during the calculator review as reference evidence. They are not part of `main`, are not executed by CI, and may require adaptation before reuse with later calculator types.
 
 The snapshot is an empirical cross-build corpus, not the definition of mechanic completeness. Game-table evidence and targeted repository tests remain authoritative.
 
