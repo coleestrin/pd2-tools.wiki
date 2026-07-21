@@ -15,6 +15,14 @@ live character API + committed game tables
   -> stress every profile and allowed transformation
 ```
 
+## Preserved source and fixture
+
+- [Snapshot QA source](Damage-Calculator-Snapshot-QA-Source) contains the exact serializer, regression test, live generator, offline refresh script, and archived `api/package.json` in syntax-highlighted code blocks.
+- [Audit and stress source](Damage-Calculator-Audit-and-Stress-Source) contains the exact outlier audit and stress validator.
+- [Raw regression snapshot fixture](https://github.com/user-attachments/files/30234097/damage-regression-snapshot.json) preserves the generated JSON without a ZIP or temporary branch dependency. SHA-256: `a8d7207319bacc2403ae25eacada8b40d1a4c9ebc172220a727628b481085d8f`.
+
+Each source section records the archived file's SHA-256 so a downloaded or reconstructed copy can be checked for fidelity.
+
 The archived `api/package.json` exposed these commands:
 
 | Command | Archived entry point | Purpose |
@@ -126,6 +134,6 @@ It wrote `.codex-local/damage-stress-summary.json` with the source fixture, uniq
 
 - The corpus was empirical cross-build evidence, not a mechanics specification. It could preserve a shared mistake and could not prove unsampled coverage.
 - Snapshot generation depended on mutable live API data and season-specific tables. Reuse requires deliberate season, mode, and threshold choices.
-- The generated fixture was too large for useful wiki rendering. It is intentionally not copied into the wiki; generated rows are poor long-term documentation and cannot replace targeted tests.
+- The generated fixture is too large for useful inline wiki rendering, so it is preserved as a direct raw attachment. Generated rows are poor long-term documentation and cannot replace targeted tests.
 - The archived tools are not present on `main` and are not a CI dependency. Reintroduce only the narrow tool needed for a concrete investigation.
 - When behavior changes, update the calculator's focused tests and the main contract first. Update this page only when the reusable QA methodology changes.
