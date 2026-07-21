@@ -55,9 +55,9 @@ Do not add character-specific exceptions when this source path can express the m
 
 `npm run damage:qa` runs the API TypeScript check and focused damage-calculator unit suite. Keep executable guarantees in repository tests; do not make the wiki or archived artifacts a CI dependency.
 
-## Archived regression QA
+## Regression QA methodology
 
-The [damage-calculator QA archive](https://github.com/user-attachments/files/30233318/damage-calculator-wiki-archive.zip) preserves the regression snapshot corpus, serializer, regression test, snapshot generation and refresh scripts, outlier audit, stress validator, and their package commands. These artifacts were captured during the calculator review as reference evidence. They are not part of `main`, are not executed by CI, and may require adaptation before reuse with later calculator types.
+The wiki-native [Damage Calculator QA Tools](Damage-Calculator-QA-Tools) page documents the archived regression snapshot methodology, serializer, replay and refresh behavior, outlier audit, stress validator, package commands, and limitations. These review aids are not part of `main` and are not executed by CI.
 
 The snapshot is an empirical cross-build corpus, not the definition of mechanic completeness. Game-table evidence and targeted repository tests remain authoritative.
 
