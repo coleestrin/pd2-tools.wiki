@@ -461,7 +461,7 @@ describe("damage regression snapshot", () => {
 
 ## `api/src/scripts/generate-damage-regression-snapshot.ts`
 
-SHA-256: `468548faa70a3b0ada1e74a997466a1722511aee7444b7b8a9a7ac4a84ca47d0`
+SHA-256: `efbf6e87a0347cabe105518cfd2e3f19c5d35ae45ea3aa4824cb7f7884976827`
 
 ```typescript
 import fs from "fs";
@@ -471,6 +471,7 @@ import { enrichArmoryPayload } from "../utils/armory-payload";
 import { calculateDamage } from "../utils/damage-calculator";
 import {
   getBestNoManualAuraProfile,
+  getBestNoManualAuraProfileForSkillOptionId,
   getBestProfileForSourceSkill,
   getDamageProfileScore,
   summarizeDamageRegressionProfile,
@@ -601,6 +602,12 @@ const REQUEST_DELAY_MS = Number(
   process.env.DAMAGE_REGRESSION_REQUEST_DELAY_MS || "150"
 );
 const MAX_SKILLS = Number(process.env.DAMAGE_REGRESSION_MAX_SKILLS || "0");
+const REQUIRED_MAGE_VARIANTS = [
+  "cold-mage",
+  "fire-mage",
+  "lightning-mage",
+  "poison-mage",
+] as const;
 
 const OUTPUT_PATH = path.resolve(
   process.cwd(),
@@ -1000,6 +1007,83 @@ function qualifyCharacter(
   };
 }
 
+export function addRequiredMageVariantSamples(
+  samples: QualifiedSample[]
+): void {
+  const sourceSample = samples.find(
+    (sample) => sample.skillName === "Raise Skeletal Mage"
+  );
+  if (!sourceSample) {
+    return;
+  }
+
+  const existingVariants = new Set(
+    samples
+      .filter((sample) => sample.skillName === "Raise Skeletal Mage")
+      .map(
+        (sample) =>
+          sample.expected.skillOption.summonVariant ||
+          sample.expected.profile.summonVariant
+      )
+      .filter(Boolean)
+  );
+  const character = structuredClone(sourceSample.character) as CharacterData;
+  enrichArmoryPayload(character);
+  const calculation = calculateDamage(character);
+
+  REQUIRED_MAGE_VARIANTS.forEach((variant) => {
+    if (existingVariants.has(variant)) {
+      return;
+    }
+
+    const target = getBestNoManualAuraProfileForSkillOptionId(
+      calculation,
+      `Raise Skeletal Mage::${variant}`
+    );
+    if (!target) {
+      throw new Error(
+        `No Raise Skeletal Mage ${variant} profile for ${sourceSample.characterName}`
+      );
+    }
+
+    const targetProfileAverage = getDamageProfileScore(target.profile);
+    const targetToBestProfileRatio =
+      sourceSample.qualification.bestProfileAverage > 0
+        ? targetProfileAverage /
+          sourceSample.qualification.bestProfileAverage
+        : 0;
+    if (targetToBestProfileRatio < MIN_TARGET_TO_BEST_PROFILE_RATIO) {
+      throw new Error(
+        `Raise Skeletal Mage ${variant} profile ratio ${targetToBestProfileRatio.toFixed(
+          4
+        )} is below ${MIN_TARGET_TO_BEST_PROFILE_RATIO}`
+      );
+    }
+
+    samples.push({
+      ...sourceSample,
+      qualification: {
+        ...sourceSample.qualification,
+        targetProfileAverage,
+        targetToBestProfileRatio: Number(
+          targetToBestProfileRatio.toFixed(4)
+        ),
+        reasons: [
+          `target variant ${variant}`,
+          ...sourceSample.qualification.reasons.filter(
+            (reason) => !reason.startsWith("target profile ratio ")
+          ),
+          `target profile ratio ${targetToBestProfileRatio.toFixed(4)}`,
+        ],
+      },
+      expected: summarizeDamageRegressionProfile(
+        target.skillOption,
+        target.profile
+      ),
+    });
+  });
+}
+
 async function main(): Promise<void> {
   const skillsTable = parseGameTable("Skills.txt", "skill");
   const samples: QualifiedSample[] = [];
@@ -1101,6 +1185,8 @@ async function main(): Promise<void> {
     }
   }
 
+  addRequiredMageVariantSamples(samples);
+
   const snapshot: DamageRegressionSnapshot = {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
@@ -1140,10 +1226,12 @@ async function main(): Promise<void> {
   );
 }
 
-void main().catch((error: unknown) => {
-  console.error(error);
-  process.exit(1);
-});
+if (require.main === module) {
+  void main().catch((error: unknown) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
 ```
 
 ## `api/src/scripts/refresh-damage-regression-snapshot.ts`
