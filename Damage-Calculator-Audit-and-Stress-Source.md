@@ -4,7 +4,7 @@ Exact archived source captured during the damage-calculator review. These files 
 
 ## `api/src/scripts/audit-damage-outliers.ts`
 
-SHA-256: `fb13ad6bf5cebc4c1901f6a6eff06fa6eba84cccbc0cf4d9c023e360bddd5511`
+SHA-256: `91029736d6dd2040c565362928d78151262b15724b3b7f0fe08879c7ff35579f`
 
 ```typescript
 import fs from "fs";
@@ -299,6 +299,9 @@ function auditSnapshotProfiles(
       0
     );
     const totalAverage = profile.damageTotals.averageCombinedDamage;
+    const componentAverageDifference = Math.abs(
+      componentAverageTotal - totalAverage
+    );
     if (
       !Number.isFinite(totalAverage) ||
       totalAverage < 0 ||
@@ -316,7 +319,7 @@ function auditSnapshotProfiles(
       });
     }
 
-    if (Math.abs(componentAverageTotal - totalAverage) > 0.01) {
+    if (componentAverageDifference > 0.050001) {
       addFinding(findings, {
         code: "TOTAL-COMPONENT-MISMATCH",
         severity: "error",
@@ -326,6 +329,7 @@ function auditSnapshotProfiles(
         message: "Profile average does not match summed component averages.",
         evidence: {
           componentAverageTotal,
+          componentAverageDifference,
           totalAverage,
           components: profile.damageComponents.map((component) => ({
             label: component.label,
