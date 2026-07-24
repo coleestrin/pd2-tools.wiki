@@ -19,7 +19,7 @@ live character API + committed game tables
 
 - [Snapshot QA source](Damage-Calculator-Snapshot-QA-Source) contains the exact serializer, regression test, live generator, offline refresh script, and archived `api/package.json` in syntax-highlighted code blocks.
 - [Audit and stress source](Damage-Calculator-Audit-and-Stress-Source) contains the exact outlier audit and stress validator.
-- [Raw regression snapshot fixture](https://github.com/user-attachments/files/30234097/damage-regression-snapshot.json) preserves the generated JSON without a ZIP or temporary branch dependency. SHA-256: `a8d7207319bacc2403ae25eacada8b40d1a4c9ebc172220a727628b481085d8f`.
+- [Raw regression snapshot fixture](https://github.com/user-attachments/files/30350310/damage-regression-snapshot.json) preserves the generated JSON in the versioned wiki repository without a ZIP or temporary branch dependency. The current fixture was generated at `2026-07-24T01:39:53.909Z` from 148 season-13 softcore skill-mode pairs and contains 229 samples across 78 pairs. SHA-256: `db6da28a2eb483b3de51c07c80a79b67c3fc4fdbba56a49b33848475920f1b7d`.
 
 Each source section records the archived file's SHA-256 so a downloaded or reconstructed copy can be checked for fidelity.
 
@@ -44,6 +44,8 @@ The generator queried the skill-usage and character endpoints for each configure
 - the target profile's average combined damage was a sufficient fraction of the character's best profile.
 
 Qualified samples were ranked by target base level, synergy base total, target-to-best ratio, target-profile average, character level, and finally character name. Only a configured number of the highest-confidence samples per skill and mode were retained. Skills without enough qualifying samples were recorded with evaluated-candidate counts and rejection reasons.
+
+After ranked sampling, the generator ensures that Raise Skeletal Mage includes cold, fire, lightning, and poison expectations. Missing variants are derived from the strongest qualified mage character, retain the same qualification thresholds, and fail generation if a required profile is unavailable or its target-to-best ratio is too low. These variant rows are additional to the configured per-skill sample target.
 
 The generator compacted characters before storage. It retained calculator-relevant character state, real/base skills, equipment, mercenary state, item bases, locations, properties/modifiers, and weapon damage rather than preserving the full API response.
 
@@ -104,7 +106,7 @@ The audit read the snapshot plus the committed `Skills.txt`, `Missiles.txt`, and
 | Code | Severity | Contract checked |
 | --- | --- | --- |
 | `TOTAL-INVARIANT` | error | Totals are finite, nonnegative ranges with `max >= min`. |
-| `TOTAL-COMPONENT-MISMATCH` | error | Included component averages sum to the profile average. |
+| `TOTAL-COMPONENT-MISMATCH` | error | Included component averages sum to the profile average within its one-decimal display precision. |
 | `TIMING-ATTACK-PAYLOAD` | error | Direct non-poison weapon-skill payloads are not classified as damage over time. |
 | `WPN-COMPAT` | error | Weapon hand mode agrees with high-confidence `Skills.txt` item-type restrictions. |
 | `WPN-RANGE` | error | Melee-range skills do not use missile weapon profiles. |
@@ -134,6 +136,6 @@ It wrote `.codex-local/damage-stress-summary.json` with the source fixture, uniq
 
 - The corpus was empirical cross-build evidence, not a mechanics specification. It could preserve a shared mistake and could not prove unsampled coverage.
 - Snapshot generation depended on mutable live API data and season-specific tables. Reuse requires deliberate season, mode, and threshold choices.
-- The generated fixture is too large for useful inline wiki rendering, so it is preserved as a direct raw attachment. Generated rows are poor long-term documentation and cannot replace targeted tests.
+- The generated fixture is too large for useful inline wiki rendering, so it is preserved as a versioned raw wiki file. Generated rows are poor long-term documentation and cannot replace targeted tests.
 - The archived tools are not present on `main` and are not a CI dependency. Reintroduce only the narrow tool needed for a concrete investigation.
 - When behavior changes, update the calculator's focused tests and the main contract first. Update this page only when the reusable QA methodology changes.
