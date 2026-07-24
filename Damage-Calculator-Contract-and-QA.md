@@ -20,7 +20,7 @@ This is the single process reference for damage-calculator changes. Keep it shor
 - `Missiles.txt` is authoritative for missile damage and server-reachable child payloads. `SkillDesc.txt` is display evidence, not combat authority.
 - `MonStats.txt` supplies stable summon attack ranges when the summoned skill graph does not expose a better source.
 - `Properties.txt` expands item property codes into concrete stats; `ItemStatCost.txt` defines those stats and their operators. Raw armory modifiers take precedence over rendered property labels.
-- Armory weapon ranges are the weapon source. `Armor.txt`, applied during armory enrichment, supplies missing boot-kick ranges.
+- Armory weapon ranges are the weapon source. `Armor.txt`, applied during armory enrichment, supplies missing boot-kick and shield-Smite ranges.
 - Formula tables do not describe every engine behavior. Opaque `srvstfunc`, `srvdofunc`, event hooks, target state, rounding, or ProjectD2 binary hooks require verified tests or an explicit exclusion.
 
 Flat elemental item damage follows this path:
@@ -47,6 +47,7 @@ Do not add character-specific exceptions when this source path can express the m
    ```bash
    npm test -- --runInBand --no-forceExit
    cd ../web
+   npm test
    npm run lint
    npm run build
    ```
