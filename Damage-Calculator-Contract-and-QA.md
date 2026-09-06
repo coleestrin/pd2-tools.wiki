@@ -4,15 +4,32 @@ This is the single process reference for damage-calculator changes. Keep it shor
 
 ## Modeling contract
 
-- Game mechanics come from the committed Season tables (`Skills.txt`, `Missiles.txt`, `SkillDesc.txt`, `MonStats.txt`, `ItemStatCost.txt`, and `Properties.txt`). Flat elemental item damage should use raw modifier expansion; rendered item text is its compatibility fallback.
+- Game mechanics come from the committed Season tables (`Skills.txt`, `Missiles.txt`, `SkillDesc.txt`, `MonStats.txt`, `ItemStatCost.txt`, and `Properties.txt`). Target defenses and map pools additionally use `MonProp.txt`, `SuperUniques.txt`, `Levels.txt`, and localized game strings. Flat elemental item damage should use raw modifier expansion; rendered item text is its compatibility fallback.
 - A profile total has one explicit unit, such as per hit, projectile, charge release, weapon cycle, summon hit, pulse, or second. Hit chance, attack/cast rate, target count, overlap, AI, and uptime are excluded unless the scope says otherwise.
 - Server skill missile fields and server missile child fields are authoritative. Client-only child missiles are visual effects and must not enter totals without server evidence.
 - Martial Arts charge profiles include only the selected stage's standalone attack payload. Earlier stages, other charge skills, and kick-finisher releases are excluded.
-- Direct attack payloads are instant damage. Poison and source-backed stream/ground effects remain damage over time.
+- Direct attack payloads are instant damage. Poison and source-backed stream/ground effects remain damage over time. Ground-fire rates are separate from impact totals; do not add a per-second rate to a per-hit total.
+- Formula arithmetic uses integer operations and combat damage retains 1/256 precision through synergy/mastery stages. Invested (`blvl`) and effective (`lvl`) skill levels are distinct.
+- Summon variants preserve their source missile levels, attack modes, elements, and difficulty-dependent monster attack ranges.
 - Gear poison is shown as an excluded component. It is not folded into combined totals because exact poison rate/length stacking cannot be derived safely from the available item payload. Skill and aura poison remain modeled when their source duration is known.
 - Detected item/mercenary auras, Call to Arms Battle Command, and allocated castable buffs initialize the same removable selection rows used for manual choices; base profiles contain no hidden aura contribution. Same-name sources use the highest automatic level, and a user-selected level overrides it only when higher.
 - Corpse life, target current life, compiled server-function behavior, and other missing runtime inputs must be explicitly excluded or scoped. Do not invent a precise value.
 - Summon results are per source-backed summon hit. Pet count, attack cadence, AI choice, hit chance, and uptime are excluded.
+
+## Optional monster and map targets
+
+Enable **Apply damage to a target** to compare the selected profile with a monster or a map's Hell monster pool. Raw damage remains available underneath. Target selection preserves the profile's unit (hit, projectile, cycle, summon attack, or second); it does not turn that unit into combat DPS.
+
+- The roster includes every enabled, killable hostile `MonStats` row and source-backed named variants. Distinct campaign, map, and uber rows remain separate even when localized names match. Fixed `SuperUniques` modifiers apply in source order; random affixes are not assumed.
+- Apply enemy-type enhanced damage before defenses. Resolve ordinary/critical/deadly outcomes independently through flat reduction and resistance before calculating their expected value. Separate weapon-cycle hits, child missile payloads, and stream events keep their own flat reduction/absorption applications.
+- Immunity-breaking reductions use half strength against an immune base. Gear/passive pierce applies only after immunity breaks; effective resistance has a zero floor. Pets and traps inherit half elemental pierce and do not inherit player physical pierce.
+- Target conditions accept active Conviction, Lower Resist, Amplify Damage, Decrepify, Battle Cry, Sanctuary, Static Field and Inferno debuffs. Enter debuff strengths before immunity penalties. Only enter multiple curses when they can coexist. Equipped/mercenary Conviction is detected; other debuffs require explicit active-state inputs.
+- Curse duration resistance and curse effect reduction are different stats. Poison resistance and poison-length reduction are also separate. Poison pierce affects both poison resistance and poison-length resistance. Cleansing's source formulas apply to its monster carrier.
+- Absorption reduces damage and can separately heal the target before damage is applied. The healing amount is shown separately because actual healing depends on missing life. Aura pulses remain separate from attack totals.
+- Known immunity-aura recipients have an explicit +200 resistance condition. Invulnerability is a separate condition. Base target selection does not infer encounter tier, phase transitions, spawned reinforcements, healing AI, hit chance, or uptime from resistance tables.
+- Map results are the arithmetic mean of damage calculated **against each distinct monster type**, using the map's own `Levels.nmon*` rows and excluding bosses. Duplicate spawn slots do not add weight. `NumMon` is not a population-frequency weight. Never average resistances before resolving immunities. The result is an equal-type baseline, not a density-weighted simulation of a rolled map or a clear-speed estimate.
+
+Target data can be refreshed with `scripts/extract-damage-target-data.ps1` and `scripts/compile-monster-names.py`. Use an explicit installation/output directory, review the extracted table diff, and commit only the required tables and compiled names. Raw archives and intermediate extraction files are not runtime dependencies. The extractor uses StormLib to support the archive compression used by the game. The compiler verifies resistance and summon attack-base fields against `MonStats.bin` before writing localized names, rejecting a stale table or changed binary layout.
 
 ## Source hierarchy and boundaries
 
@@ -42,19 +59,30 @@ Do not add character-specific exceptions when this source path can express the m
    npm run damage:qa
    ```
 
-5. Run the full API suite. For UI/type changes, also run web lint and build.
+5. Run the full API suite against a disposable test database. For UI/type changes, also run the actual calculator TypeScript project, all web tests, lint and build. The root web `tsconfig.json` is a reference-only solution: plain `tsc --noEmit` there does not check source files.
 
    ```bash
    npm test -- --runInBand --no-forceExit
    cd ../web
+   npm run damage:qa
    npm test
    npm run lint
    npm run build
    ```
 
+6. Exercise the real API and browser together: target off/on, monster variants, difficulty, live debuffs, reset/protection, map selection, empty searches, weapon/skill changes, and desktop/mobile layouts. Save screenshots of the relevant result states.
+
 ## Executable gate
 
-`npm run damage:qa` runs the API TypeScript check and focused damage-calculator unit suite. Keep executable guarantees in repository tests; do not make the wiki or archived artifacts a CI dependency.
+`npm run damage:qa` runs the API TypeScript check and focused damage-calculator unit suite. The web `damage:qa` command checks `tsconfig.damage.json` and runs target/aura arithmetic tests. Literal hand-worked fixtures must cover mechanics independently of the implementation; roster/profile sweeps check breadth and finite/reconciled output but are not numerical accuracy oracles. Keep executable guarantees in repository tests; do not make the wiki or archived artifacts a CI dependency.
+
+## Engine references
+
+The committed PD2 season tables are the version authority. These base-engine references explain parser and damage-stage semantics; they do not prove that every PD2 binary hook has identical behavior:
+
+- [Integer formula evaluator](https://github.com/ThePhrozenKeep/D2MOO/blob/master/source/Fog/src/Calc.cpp)
+- [Damage, resistance, absorption and enemy-type bonuses](https://github.com/ThePhrozenKeep/D2MOO/blob/master/source/D2Game/src/UNIT/SUnitDmg.cpp)
+- [Ordered unique modifiers](https://github.com/ThePhrozenKeep/D2MOO/blob/master/source/D2Game/src/MONSTER/MonsterUnique.cpp)
 
 ## Regression QA methodology
 
